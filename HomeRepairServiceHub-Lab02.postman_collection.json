@@ -1,0 +1,241 @@
+{
+  "info": {
+    "name": "Home Repair Service Hub - Lab 02 API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Postman collection for Home Repair Service Hub (Lab 02): CustomerProfile (/api/profiles) and RepairRequest (/api/listings) CRUD, PUT, PATCH, Tag Search, Owner Lookup, and 400/404/409 error verification."
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8080" },
+    { "key": "profileId", "value": "1" },
+    { "key": "secondProfileId", "value": "2" },
+    { "key": "listingId", "value": "1" }
+  ],
+  "item": [
+    {
+      "name": "Customer Profiles (/api/profiles)",
+      "item": [
+        {
+          "name": "1. Create Sam Patel Profile (201)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/api/profiles",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Sam Patel\",\n  \"email\": \"sam@example.test\",\n  \"description\": \"Customer in North District\",\n  \"tags\": [\"north-district\"]\n}"
+            }
+          }
+        },
+        {
+          "name": "2. Create Second Profile - Maya Rao (201)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/api/profiles",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Maya Rao\",\n  \"email\": \"maya@example.test\",\n  \"description\": \"Customer in West District\",\n  \"tags\": [\"west-district\"]\n}"
+            }
+          }
+        },
+        {
+          "name": "3. List All Customer Profiles (200)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/profiles"
+          }
+        },
+        {
+          "name": "4. Get Customer Profile By ID (200)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/profiles/{{profileId}}"
+          }
+        },
+        {
+          "name": "5. Search Customer Profiles By Tag - Mixed Case (200)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/profiles/search?tag=NORTH-DISTRICT"
+          }
+        },
+        {
+          "name": "6. Search Customer Profiles - No Matches (200 [])",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/profiles/search?tag=unknown-area"
+          }
+        },
+        {
+          "name": "7. Replace Customer Profile - Full Update PUT (200)",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/api/profiles/{{secondProfileId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Maya S. Rao\",\n  \"email\": \"maya.rao@example.test\",\n  \"description\": \"Customer in West and Central District\",\n  \"tags\": [\"west-district\", \"central-district\"]\n}"
+            }
+          }
+        },
+        {
+          "name": "8. Patch Customer Profile - Partial Update PATCH (200)",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/api/profiles/{{secondProfileId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"description\": \"Customer in West District (Updated via PATCH)\",\n  \"name\": null\n}"
+            }
+          }
+        },
+        {
+          "name": "9. Duplicate Contact Email Conflict (409)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/api/profiles",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Duplicate Sam\",\n  \"email\": \"SAM@EXAMPLE.TEST\",\n  \"description\": \"Testing email conflict\",\n  \"tags\": [\"north-district\"]\n}"
+            }
+          }
+        },
+        {
+          "name": "10. Invalid Profile Input (400)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/api/profiles",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"\",\n  \"email\": \"not-an-email\",\n  \"description\": \"\"\n}"
+            }
+          }
+        },
+        {
+          "name": "11. Missing Customer Profile (404)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/profiles/99999"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Repair Requests (/api/listings)",
+      "item": [
+        {
+          "name": "1. Create Leaking Kitchen Tap Listing (201)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/api/listings",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Leaking kitchen tap\",\n  \"description\": \"Kitchen tap leaks at the base\",\n  \"tags\": [\"plumbing\"],\n  \"ownerId\": {{profileId}}\n}"
+            }
+          }
+        },
+        {
+          "name": "2. List All Repair Requests (200)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/listings"
+          }
+        },
+        {
+          "name": "3. Get Repair Request By ID (200)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/listings/{{listingId}}"
+          }
+        },
+        {
+          "name": "4. Search Repair Requests By Tag - Mixed Case (200)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/listings/search?tag=PlUmBiNg"
+          }
+        },
+        {
+          "name": "5. Search Repair Requests - No Matches (200 [])",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/listings/search?tag=roofing"
+          }
+        },
+        {
+          "name": "6. Get Listings By Existing Owner (200)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/listings/by-owner/{{profileId}}"
+          }
+        },
+        {
+          "name": "7. Get Listings By Existing Owner With Zero Listings (200 [])",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/listings/by-owner/{{secondProfileId}}"
+          }
+        },
+        {
+          "name": "8. Get Listings By Unknown Owner (404)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/listings/by-owner/99999"
+          }
+        },
+        {
+          "name": "9. Replace Repair Request - Full Update PUT (200)",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/api/listings/{{listingId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Leaking kitchen tap\",\n  \"description\": \"Kitchen tap leaks at the base and needs a new cartridge\",\n  \"tags\": [\"plumbing\", \"kitchen\"],\n  \"ownerId\": {{profileId}}\n}"
+            }
+          }
+        },
+        {
+          "name": "10. Patch Repair Request - Partial Update PATCH (200)",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/api/listings/{{listingId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"description\": \"Kitchen tap leaks at the base (cartridge replacement needed)\",\n  \"title\": null\n}"
+            }
+          }
+        },
+        {
+          "name": "11. Create Listing With Unknown Owner (404)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/api/listings",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Broken gate latch\",\n  \"description\": \"Front gate latch will not close\",\n  \"tags\": [\"hardware\"],\n  \"ownerId\": 99999\n}"
+            }
+          }
+        },
+        {
+          "name": "12. Invalid Listing Input (400)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/api/listings",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"\",\n  \"description\": \"\"\n}"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
